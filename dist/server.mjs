@@ -59254,7 +59254,7 @@ function remoteBackend(port) {
   };
 }
 async function startMcp(backend, onClose) {
-  const server2 = new McpServer({ name: "wireboard", version: "0.3.0" });
+  const server2 = new McpServer({ name: "wireboard", version: "0.3.1" });
   server2.registerTool("open_blueprint_canvas", {
     description: "Open the WireBoard canvas in the browser. Optional focus = class name to center.",
     inputSchema: { focus: external_exports.string().optional() }
@@ -63033,7 +63033,7 @@ var SessionService = class {
 };
 
 // server/index.ts
-var VERSION2 = "0.3.0";
+var VERSION2 = "0.3.1";
 var log = (...a) => console.error("[wireboard]", ...a);
 var args2 = process.argv.slice(2);
 var mcpMode = args2.includes("--mcp");
