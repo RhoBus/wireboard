@@ -9,7 +9,7 @@
       "name": "wireboard",
       "source": "./",
       "description": "Node canvas for your codebase: ego-graph architecture map, zero-token live tracking, Claude session drawer.",
-      "version": "0.3.0"
+      "version": "0.3.1"
     }
   ]
 }

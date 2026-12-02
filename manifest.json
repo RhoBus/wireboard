@@ -2,7 +2,7 @@
   "dxt_version": "0.1",
   "name": "wireboard",
   "display_name": "WireBoard",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Node canvas for your codebase: ego-graph architecture map, zero-token live tracking, Claude session drawer.",
   "long_description": "Scans your project locally with tree-sitter (TypeScript, JavaScript, Kotlin, Java, Python) and renders interfaces, implementations, data sources, DI modules and use cases as a dark node graph. Claude can draw explanatory flows (Customer.io, Firebase, webhooks) on top of it. Note: live file focus via hooks is available in the Claude Code plugin, not in Claude Desktop.",
   "author": {

@@ -1,6 +1,6 @@
 {
   "name": "wireboard",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Node canvas for your codebase: ego-graph architecture map, zero-token live tracking, Claude session drawer.",
   "type": "module",
   "license": "MIT",

@@ -28,7 +28,7 @@ export function remoteBackend(port: number): Backend {
 
 /** Exactly three tools, with terse descriptions, to keep the context footprint minimal. */
 export async function startMcp(backend: Backend, onClose: () => void) {
-  const server = new McpServer({ name: 'wireboard', version: '0.3.0' });
+  const server = new McpServer({ name: 'wireboard', version: '0.3.1' });
 
   server.registerTool('open_blueprint_canvas', {
     description: 'Open the WireBoard canvas in the browser. Optional focus = class name to center.',

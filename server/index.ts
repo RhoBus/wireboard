@@ -9,7 +9,7 @@ import { ProjectIndex } from './project';
 import { probe, readRuntime, removeEntry, writeEntry } from './runtime-file';
 import { SessionService } from './sessions';
 
-const VERSION = '0.3.0';
+const VERSION = '0.3.1';
 // IMPORTANT: in --mcp mode stdout belongs to the protocol. Log to stderr only.
 const log = (...a: unknown[]) => console.error('[wireboard]', ...a);
 
