@@ -20,8 +20,13 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+
+      - name: Init SHA-256 repo
+        run: git init --object-format=sha256
+
       - uses: actions/checkout@v4
         with:
+          clean: false
           ref: main
           # Optional secret. Only needed if `main` is protected and the default token may not push to it.
           token: ${{ secrets.DIST_PUSH_TOKEN || github.token }}

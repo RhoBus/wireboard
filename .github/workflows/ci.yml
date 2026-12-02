@@ -18,7 +18,12 @@ jobs:
     name: Typecheck, build, smoke test
     runs-on: ubuntu-latest
     steps:
+      - name: Init SHA-256 repo
+        run: git init --object-format=sha256
+
       - uses: actions/checkout@v4
+        with:
+          clean: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -49,7 +54,12 @@ jobs:
           - { os: macos-latest, node: 22 }
           - { os: windows-latest, node: 22 }
     steps:
+      - name: Init SHA-256 repo
+        run: git init --object-format=sha256
+        
       - uses: actions/checkout@v4
+        with:
+          clean: false
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
@@ -66,8 +76,12 @@ jobs:
     if: github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'dist-ok')
     runs-on: ubuntu-latest
     steps:
+      - name: Init SHA-256 repo
+        run: git init --object-format=sha256
+
       - uses: actions/checkout@v4
         with:
+          clean: false
           fetch-depth: 0
       - name: Fail if the PR touches dist/
         env:
