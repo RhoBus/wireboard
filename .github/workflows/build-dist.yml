@@ -22,7 +22,10 @@ jobs:
     steps:
 
       - name: Init SHA-256 repo
-        run: git init --object-format=sha256
+        run: |
+          git init --object-format=sha256
+          # checkout reuses .git only if origin matches its URL; otherwise it wipes it and re-inits as SHA-1
+          git remote add origin ${{ github.server_url }}/${{ github.repository }}
 
       - uses: actions/checkout@v4
         with:
