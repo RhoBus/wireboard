@@ -1,0 +1,105 @@
+name: Release
+
+# Publish with:  node scripts/bump-version.mjs X.Y.Z  ->  commit + push  ->  wait for "Build dist"
+#                git tag vX.Y.Z && git push origin vX.Y.Z
+# Re-run for an existing tag from the Actions tab (workflow_dispatch).
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to (re)build, e.g. v0.3.0'
+        required: true
+
+permissions:
+  contents: write        # create the release
+  id-token: write        # build provenance (OIDC, no secret)
+  attestations: write
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Validate the tag
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || { echo "::error::'$TAG' is not vMAJOR.MINOR.PATCH[-pre]"; exit 1; }
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Every version string matches the tag
+        run: |
+          node - <<'JS'
+          const fs = require('fs');
+          const tag = process.env.TAG.replace(/^v/, '');
+          const json = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
+          const found = {
+            'package.json': json('package.json').version,
+            '.claude-plugin/plugin.json': json('.claude-plugin/plugin.json').version,
+            '.claude-plugin/marketplace.json': json('.claude-plugin/marketplace.json').plugins[0].version,
+            'manifest.json': json('manifest.json').version,
+            'server/index.ts': (fs.readFileSync('server/index.ts', 'utf8').match(/const VERSION = '([^']+)'/) || [])[1],
+          };
+          const bad = Object.entries(found).filter(([, v]) => v !== tag);
+          if (bad.length) {
+            for (const [f, v] of bad) console.error(`::error file=${f}::version is ${v}, expected ${tag}. Run: node scripts/bump-version.mjs ${tag}`);
+            process.exit(1);
+          }
+          console.log(`all versions are ${tag}`);
+          JS
+
+      - run: npm ci
+      - run: npm run typecheck
+
+      - name: Committed dist/ equals a clean rebuild of this tag
+        run: |
+          cp -r dist /tmp/dist-committed
+          npm run build
+          if ! diff -r /tmp/dist-committed dist; then
+            echo "::error::dist/ at $TAG does not match a clean build. Wait for the 'Build dist' run on main to finish, then re-tag (or re-run this workflow)."
+            exit 1
+          fi
+
+      - run: node scripts/smoke-test.mjs
+
+      - name: Package release assets
+        run: |
+          V="${TAG#v}"
+          mkdir out
+          # Claude Code plugin bundle: unzip anywhere and add the folder as a local marketplace.
+          zip -qr "out/wireboard-${V}-plugin.zip" .claude-plugin .mcp.json hooks skills scripts/notify-hook.js dist LICENSE README.md
+          # Claude Desktop extension. A .dxt is a zip with manifest.json at its root; the server is fully bundled.
+          zip -qr "out/wireboard-${V}.dxt" manifest.json dist LICENSE
+          # Standalone: just the compiled server and UI.
+          zip -qr "out/wireboard-${V}-standalone.zip" dist LICENSE README.md
+          (cd out && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: 'out/*'
+
+      - name: Create or update the GitHub release
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" out/* --clobber
+          elif [[ "$TAG" == *-* ]]; then
+            gh release create "$TAG" out/* --title "WireBoard $TAG" --generate-notes --verify-tag --prerelease
+          else
+            gh release create "$TAG" out/* --title "WireBoard $TAG" --generate-notes --verify-tag --latest
+          fi

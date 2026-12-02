@@ -1,0 +1,46 @@
+name: Build dist
+
+# The Claude Code plugin is installed straight from this repository, with no install step, so the default
+# branch must always contain a compiled dist/. This workflow rebuilds it after every merge and commits it.
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['dist/**']
+  workflow_dispatch:
+
+concurrency:
+  group: build-dist
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          # Optional secret. Only needed if `main` is protected and the default token may not push to it.
+          token: ${{ secrets.DIST_PUSH_TOKEN || github.token }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: node scripts/smoke-test.mjs
+      - name: Commit dist if it changed
+        run: |
+          git add -A dist
+          if git diff --cached --quiet; then
+            echo "dist/ is already up to date"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(dist): rebuild from ${GITHUB_SHA::7} [skip ci]"
+          git pull --rebase origin main
+          git push origin HEAD:main

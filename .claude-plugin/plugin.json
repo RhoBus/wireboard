@@ -1,0 +1,19 @@
+{
+  "name": "wireboard",
+  "version": "0.3.0",
+  "description": "Node canvas for your codebase: ego-graph architecture map, zero-token live tracking, Claude session drawer.",
+  "author": {
+    "name": "RhoBus"
+  },
+  "homepage": "https://github.com/rhobus/wireboard",
+  "repository": "https://github.com/rhobus/wireboard",
+  "license": "Apache-2.0",
+  "keywords": [
+    "architecture",
+    "visualization",
+    "wireboard",
+    "react-flow",
+    "mcp",
+    "hooks"
+  ]
+}

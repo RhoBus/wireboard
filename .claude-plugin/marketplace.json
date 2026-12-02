@@ -1,0 +1,15 @@
+{
+  "name": "wireboard",
+  "owner": {
+    "name": "RhoBus",
+    "url": "https://github.com/rhobus"
+  },
+  "plugins": [
+    {
+      "name": "wireboard",
+      "source": "./",
+      "description": "Node canvas for your codebase: ego-graph architecture map, zero-token live tracking, Claude session drawer.",
+      "version": "0.3.0"
+    }
+  ]
+}

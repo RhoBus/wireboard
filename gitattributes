@@ -1,0 +1,10 @@
+# Normalize line endings (the hook script and sources must be LF on every OS)
+* text=auto eol=lf
+
+# dist/ is generated: never rewrite its bytes, collapse it in diffs and keep it out of language statistics
+dist/** -text -diff linguist-generated=true
+dist/grammars/*.wasm binary
+
+# Lockfile and demo fixtures are noise in diffs and stats
+package-lock.json -diff linguist-generated=true
+examples/** linguist-documentation=true

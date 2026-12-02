@@ -1,0 +1,69 @@
+{
+  "dxt_version": "0.1",
+  "name": "wireboard",
+  "display_name": "WireBoard",
+  "version": "0.3.0",
+  "description": "Node canvas for your codebase: ego-graph architecture map, zero-token live tracking, Claude session drawer.",
+  "long_description": "Scans your project locally with tree-sitter (TypeScript, JavaScript, Kotlin, Java, Python) and renders interfaces, implementations, data sources, DI modules and use cases as a dark node graph. Claude can draw explanatory flows (Customer.io, Firebase, webhooks) on top of it. Note: live file focus via hooks is available in the Claude Code plugin, not in Claude Desktop.",
+  "author": {
+    "name": "RhoBus",
+    "url": "https://github.com/rhobus"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rhobus/wireboard"
+  },
+  "keywords": [
+    "architecture",
+    "visualization",
+    "react-flow",
+    "wireboard"
+  ],
+  "server": {
+    "type": "node",
+    "entry_point": "dist/server.mjs",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/dist/server.mjs",
+        "--mcp"
+      ],
+      "env": {
+        "WIREBOARD_ROOT": "${user_config.project_root}"
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "open_blueprint_canvas",
+      "description": "Open the architecture canvas in the browser."
+    },
+    {
+      "name": "render_explanation_flow",
+      "description": "Draw an explanatory flow (external services, webhooks) over the canvas."
+    },
+    {
+      "name": "send_agent_toast",
+      "description": "Show a short toast message in the canvas."
+    }
+  ],
+  "user_config": {
+    "project_root": {
+      "type": "directory",
+      "title": "Project folder",
+      "description": "The codebase to visualize.",
+      "required": true
+    }
+  },
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ],
+    "runtimes": {
+      "node": ">=18"
+    }
+  }
+}
