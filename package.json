@@ -3,7 +3,7 @@
   "version": "0.3.1",
   "description": "Node canvas for your codebase: ego-graph architecture map, zero-token live tracking, Claude session drawer.",
   "type": "module",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "private": true,
   "workspaces": [
     "web-ui"

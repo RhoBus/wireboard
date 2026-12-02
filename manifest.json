@@ -9,7 +9,7 @@
     "name": "RhoBus",
     "url": "https://github.com/rhobus"
   },
-  "license": "MIT",
+  "license": "Apache-2.0",
   "repository": {
     "type": "git",
     "url": "https://github.com/rhobus/wireboard"
